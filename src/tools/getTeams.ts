@@ -1,12 +1,17 @@
 import { z } from 'zod';
 import { PostmanAPIClient } from '../clients/postman.js';
 import { IsomorphicHeaders, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { ServerContext, asMcpError, McpError } from './utils/toolHelpers.js';
+import {
+  ServerContext,
+  asMcpError,
+  McpError,
+  withHeaderArgs,
+} from './utils/toolHelpers.js';
 
 export const method = 'getTeams';
 export const title = 'Get all teams';
 export const description =
-  "Lists the Postman teams in the organization. Use this to discover team IDs before\nreading a team's settings, members, or access requests. Page with \\`limit\\` and \\`cursor\\`,\nand pass \\`teamSettings\\` or \\`userRoles\\` to include those in the response.\nThis lists teams in the organization, not the members of a team — use getTeamUsers for\npeople and getGroups for user groups.\n";
+  "Lists the Postman teams in the organization. Use this to discover team IDs before\nreading a team's settings, members, or access requests. Page with \\`limit\\` and \\`cursor\\`,\nand pass \\`teamSettings\\` or \\`userRoles\\` to include those in the response.\nThis lists teams in the organization, not the members of a team — use getTeamUsers for\npeople and getGroups for user groups.\nCall this before createWorkspace: if it returns teams, the account is in an organization\nand each team's \\`id\\` is a valid workspace \\`teamId\\`; ask the user which one. The response's\n\\`organizationId\\` is the organization itself and is not a valid workspace \\`teamId\\`.\n";
 export const parameters = z.object({
   identifierType: z
     .string()
@@ -50,7 +55,7 @@ export async function handler(
     if (args.userRoles !== undefined) query.set('userRoles', String(args.userRoles));
     const url = query.toString() ? `${endpoint}?${query.toString()}` : endpoint;
     const options: any = {
-      headers: extra.headers,
+      headers: withHeaderArgs(extra.headers, { identifierType: args['identifierType'] }),
     };
     const result = await extra.client.get(url, options);
     return {
