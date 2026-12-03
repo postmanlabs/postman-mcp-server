@@ -6,7 +6,7 @@ import { ServerContext, asMcpError, McpError } from './utils/toolHelpers.js';
 export const method = 'createWorkspace';
 export const title = 'Create a workspace';
 export const description =
-  'Creates a new [workspace](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/creating-workspaces/).\n\n**Note:**\n\n- This endpoint returns a 403 \\`Forbidden\\` response if the user does not have permission to create workspaces. [Admins and Super Admins](https://learning.postman.com/docs/collaborating-in-postman/roles-and-permissions/#team-roles) can configure workspace permissions to restrict users and/or user groups from creating workspaces or require approvals for the creation of team workspaces.\n- Private and [Partner Workspaces](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/partner-workspaces/) are available on Postman [**Team** and **Enterprise** plans](https://www.postman.com/pricing).\n- There are rate limits when publishing public workspaces.\n- Public team workspace names must be unique.\n- The \\`teamId\\` property must be passed in the request body if [Postman Organizations](https://learning.postman.com/docs/administration/onboarding-checklist) is enabled.\n';
+  'Creates a new [workspace](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/creating-workspaces/).\n\n- Before creating a team workspace, call getTeams. If it returns teams, the account is in a Postman Organization: \\`workspace.teamId\\` is required and must be one of those teams, not the organization ID that getAuthenticatedUser returns as \\`teamId\\`. Ask the user which team to use rather than picking one, and avoid defaulting to a large company-wide team. If getTeams fails, use the \\`teamId\\` from getAuthenticatedUser.\n- If a \\`teamId\\` is rejected with \\`forbiddenError\\` ("You are not authorized to perform this action"), or the API answers \\`invalidParamError\\` ("Only personal workspaces (internal) can be created outside team"), the account is likely in an organization. Retry with a team ID from getTeams. Do not fall back to a \\`personal\\` workspace: it cannot be shared with a team without moving it.\n- \\`forbiddenError\\` can also mean the user may not create workspaces. Admins and Super Admins can restrict workspace creation or require approval for team workspaces.\n- Private and [Partner Workspaces](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/partner-workspaces/) are available on Postman Team and Enterprise plans.\n- Public team workspace names must be unique, and there are rate limits when publishing public workspaces.\n';
 export const parameters = z.object({
   workspace: z
     .object({
@@ -21,7 +21,7 @@ export const parameters = z.object({
       teamId: z
         .string()
         .describe(
-          'The team ID to assign to the workspace. This property is required if Postman [Organizations](https://learning.postman.com/docs/administration/managing-your-team/overview) is enabled.'
+          'The ID of the team that owns the workspace. Required in a Postman Organization, where it must be one of the teams returned by getTeams. In an organization, the `teamId` returned by getAuthenticatedUser is the organization ID, which is not a valid value here.\n'
         )
         .optional(),
     })

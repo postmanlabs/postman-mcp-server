@@ -249,20 +249,6 @@ const full = [
   'getAuditLogs',
   'getAuditLogEventActions',
 
-  // SDKs
-  'getSdks',
-  'createSdk',
-  'getSdk',
-  'deleteSdk',
-  'getSdkDownloadUrl',
-
-  // SDK Git Connections
-  'getSdkGitConnections',
-  'createSdkGitConnection',
-  'getSdkGitConnection',
-  'updateSdkGitConnection',
-  'getSdkGitConnectionPullRequests',
-
   // Teams
   'getTeams',
   'getTeam',
@@ -334,6 +320,7 @@ const minimal = [
   'getSpecFile',
   'getSpecFiles',
   'getTaggedEntities',
+  'getTeams',
   'getWorkspace',
   'getWorkspaces',
   'publishMock',
