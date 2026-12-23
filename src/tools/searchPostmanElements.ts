@@ -11,7 +11,12 @@ import {
 export const method = 'searchPostmanElements';
 export const title = 'Search Postman elements';
 
-export const description = `Search for Postman entities (requests, collections, workspaces, specs, flows, environments, mocks, and documents).
+export const description = `Search or list Postman entities (requests, collections, workspaces, specs, flows, environments, mocks, documents, and datasets).
+
+**Search use case:** Provide \`q\` to find entities matching a keyword or phrase or natural language query.
+
+**Listing use case (no query):** Omit \`q\` (or pass an empty string) to list entities of the given \`entityType\`, optionally narrowed with \`filters\` (e.g. all collections in a workspace).
+
 
 **Ownership:**
 - \`organization\` — Search within all resources owned by your organization (default).
@@ -39,6 +44,7 @@ export const description = `Search for Postman entities (requests, collections, 
 - \`environments\`: Search for Postman Environments.
 - \`mocks\`: Search for Postman Mock Servers.
 - \`documents\`: Search for Postman workspace documents.
+- \`datasets\`: Search for Postman datasets.
 
 **Filters:**
 
@@ -58,6 +64,7 @@ Supported filter fields:
 | \`specificationId\` | \`$eq\`, \`$ne\`, \`$in\`, \`$nin\` | Specs only. |
 | \`flowId\` | \`$eq\`, \`$ne\`, \`$in\`, \`$nin\` | Flows only. |
 | \`documentId\` | \`$eq\`, \`$ne\`, \`$in\`, \`$nin\` | Documents only. |
+| \`datasetId\` | \`$eq\`, \`$ne\`, \`$in\`, \`$nin\` | Datasets only. |
 | \`createdBy\` | \`$eq\`, \`$ne\`, \`$in\`, \`$nin\` | All element types. |
 | \`organizationId\` | \`$eq\`, \`$ne\`, \`$in\`, \`$nin\` | All element types. |
 | \`teamId\` | \`$eq\`, \`$ne\`, \`$in\`, \`$nin\` | All element types. |
@@ -123,6 +130,7 @@ const filterCondition = z
     specificationId: stringOperator.optional(),
     flowId: stringOperator.optional(),
     documentId: stringOperator.optional(),
+    datasetId: stringOperator.optional(),
     createdBy: stringOperator.optional(),
     organizationId: stringOperator.optional(),
     teamId: stringOperator.optional(),
@@ -159,15 +167,18 @@ export const parameters = z.object({
       'environments',
       'mocks',
       'documents',
+      'datasets',
     ])
     .describe(
-      'The type of Postman entity to search for: `requests` (individual API requests), `collections` (API collections), `workspaces` (Postman workspaces), `specs` (API specifications), `flows` (Postman Flows), `environments` (Postman Environments), `mocks` (Postman Mock Servers), or `documents` (Postman workspace documents).'
+      'The type of Postman entity to search for: `requests` (individual API requests), `collections` (API collections), `workspaces` (Postman workspaces), `specs` (API specifications), `flows` (Postman Flows), `environments` (Postman Environments), `mocks` (Postman Mock Servers), `documents` (Postman workspace documents), or `datasets` (Postman datasets).'
     )
     .default('requests'),
   q: z
     .string()
     .max(512)
-    .describe('The search query (e.g. "payment API", "notification service", "Stripe").')
+    .describe(
+      'The search query (e.g. "payment API", "notification service", "Stripe"). Omit or leave empty to list entities instead of searching.'
+    )
     .optional(),
   ownership: z
     .enum(['organization', 'external', 'all'])
